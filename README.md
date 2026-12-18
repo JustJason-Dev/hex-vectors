@@ -1,6 +1,6 @@
 # Hex-Vectors
 
-**Version 1.0.0 | Stable Release | Standalone FiveM Utility**
+**Version 1.0.1 | Stable Release | Standalone FiveM Utility**
 
 Developed by github.com/JustJason-Dev.
 
@@ -119,3 +119,6 @@ No idle Lua polling thread runs when the tool is closed. Active aiming raycasts 
 - Release documentation and resource manifest finalized.
 
 Custom prop and ped model fields include an integrated dropdown of the 10 most recently loaded models. Select a recent model to load it immediately.
+
+## Preview light effects (1.0.1)
+Custom prop previews have a light effects checkbox, enabled by default. It uses SetEntityLights on the local preview only. Baked emissive textures and some model-specific effects may remain visible. No additional polling.

@@ -10,6 +10,12 @@ local typing = false
 local cameraLook = false
 local propModel = "prop_strip_pole_01"
 local freeMode, rawPoint = true, nil
+local previewLights = true
+local function applyPreviewLights(entity)
+    if entity and entity ~= 0 and DoesEntityExist(entity) then
+        SetEntityLights(entity, not previewLights)
+    end
+end
 local surfaceMode, opacity, gizmo, collision = false, 180, false, false
 local pedModel = 'a_m_m_business_01'
 local recentProps, recentPeds, copied = {}, {}, {}
@@ -71,10 +77,11 @@ local function publish()
     local signature = string.format("%s:%s:%d:%.3f:%.3f:%.3f:%.3f", tostring(frozen), tostring(valid), color, point and point.x or 0, point and point.y or 0, point and point.z or 0, heading)
     signature=signature .. ":" .. mode .. ":" .. tostring(orbSize) .. ":" .. tostring(freeMode) .. ":" .. propModel .. ":" .. tostring(rotationStep) .. ":" .. tostring(propPitch) .. ":" .. tostring(propRoll)
     local distance=point and #(point-GetEntityCoords(PlayerPedId())) or 0
+    signature=signature..tostring(previewLights)
     signature=signature..string.format(':%s:%s:%s:%s:%s:%.1f:%d:%d',tostring(surfaceMode),opacity,tostring(gizmo),tostring(collision),pedModel,distance,#undo,#redo)
     if signature == lastPayload then return end
     lastPayload = signature
-    SendNUIMessage({action='update', surfaceMode=surfaceMode, opacity=opacity, gizmo=gizmo, collision=collision, pedModel=pedModel, distance=distance, pitch=propPitch, roll=propRoll, rotationStep=rotationStep, propModel=propModel, freeMode=freeMode, mode=mode, orbSize=orbSize, frozen=frozen, valid=valid, color=colors[color][1], rgb={colors[color][2],colors[color][3],colors[color][4]}, x=point and point.x or 0, y=point and point.y or 0, z=point and point.z or 0, h=heading})
+    SendNUIMessage({action='update', previewLights=previewLights, surfaceMode=surfaceMode, opacity=opacity, gizmo=gizmo, collision=collision, pedModel=pedModel, distance=distance, pitch=propPitch, roll=propRoll, rotationStep=rotationStep, propModel=propModel, freeMode=freeMode, mode=mode, orbSize=orbSize, frozen=frozen, valid=valid, color=colors[color][1], rgb={colors[color][2],colors[color][3],colors[color][4]}, x=point and point.x or 0, y=point and point.y or 0, z=point and point.z or 0, h=heading})
 end
 local function close()
     cameraLook=false
@@ -222,6 +229,7 @@ RegisterNetEvent('hex-vectors:toggle',function()
                                     if mode~='customped' then SetPedDefaultComponentVariation(preview) end
                                 end
                                 SetEntityAlpha(preview,opacity,false)
+                                if mode=='prop' then applyPreviewLights(preview) end
                                 if mode=='prop' then remember(recentProps,propModel,10) elseif mode=='customped' then remember(recentPeds,pedModel,10) end
                                 savePrefs(); SendNUIMessage({action='history',recentProps=recentProps,recentPeds=recentPeds,copied=copied})
                                 if mode=='prop' then SendNUIMessage({action='loaded',message='Prop loaded: '..propModel}) end
@@ -273,6 +281,11 @@ RegisterNetEvent('hex-vectors:toggle',function()
     end)
 end)
 RegisterNUICallback('settings',function(data,cb)
+    if active and type(data.previewLights)=='boolean' then
+        previewLights=data.previewLights
+        if mode=='prop' then applyPreviewLights(preview) end
+        publish()
+    end
     if active and frozen then
         if data.undo and #undo>0 then redo[#redo+1]=snapshot(); restore(table.remove(undo)); resetGround() end
         if data.redo and #redo>0 then undo[#undo+1]=snapshot(); restore(table.remove(redo)); resetGround() end
