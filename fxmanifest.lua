@@ -9,7 +9,7 @@ game 'gta5'
 
 -- Resource information
 name 'hex-vectors'
-author 'JustJason'
+author 'JustJason-Dev'
 description 'Standalone FiveM precision placement utility with 70m targeting, three-axis prop rotation and live vector copying'
 version '1.0.1'
 
